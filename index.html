@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>미용실 룰렛 이벤트</title>
+  <style>
+    #wheel { width: 400px; height: 400px; border-radius: 50%; }
+    button { margin-top: 20px; padding: 10px; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <h1>돌려돌려 미용실 룰렛!</h1>
+  <canvas id="wheel" width="400" height="400"></canvas>
+  <br>
+  <button onclick="spin()">돌리기</button>
+  <p id="result"></p>
+
+  <script>
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+    const prizes = ["무료 음료", "5% 할인", "두피 마사지", "꽝", "10% 할인", "헤어팩"];
+    const colors = ["#FF9AA2", "#FFB7B2", "#FFDAC1", "#E2F0CB", "#B5EAD7", "#C7CEEA"];
+    let angle = 0;
+
+    // 룰렛 그리기
+    function drawWheel() {
+      const slice = 2 * Math.PI / prizes.length;
+      for (let i = 0; i < prizes.length; i++) {
+        ctx.beginPath();
+        ctx.moveTo(200,200);
+        ctx.arc(200,200,200, i*slice, (i+1)*slice);
+        ctx.fillStyle = colors[i];
+        ctx.fill();
+        ctx.stroke();
+        ctx.save();
+        ctx.translate(200,200);
+        ctx.rotate(i*slice + slice/2);
+        ctx.fillStyle = "black";
+        ctx.fillText(prizes[i], 80, 10);
+        ctx.restore();
+      }
+    }
+    drawWheel();
+
+    // 돌리기
+    function spin() {
+      const slice = 360 / prizes.length;
+      const randomSpin = Math.floor(Math.random() * 360) + 360*5; // 5바퀴 + 랜덤
+      angle += randomSpin;
+      canvas.style.transition = "transform 4s ease-out";
+      canvas.style.transform = `rotate(${angle}deg)`;
+      setTimeout(() => {
+        const resultIndex = Math.floor(((angle % 360) / slice));
+        document.getElementById("result").innerText = "결과: " + prizes[prizes.length - 1 - resultIndex];
+      }, 4000);
+    }
+  </script>
+</body>
+</html>
